@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>中文引号转英文引号</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #d1d5db;
+      --success: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(209, 213, 219, 0.7);
+      border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+      padding: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .desc {
+      margin: 0 0 22px;
+      color: var(--muted);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 360px;
+      resize: vertical;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-size: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      line-height: 1.65;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin: 16px 0 22px;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .secondary:hover {
+      background: #d1d5db;
+    }
+
+    .status {
+      min-height: 24px;
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="card">
+      <h1>中文引号转英文引号</h1>
+      <p class="desc">粘贴文本后点击转换，将中文引号自动替换为英文引号，然后可一键复制结果。</p>
+
+      <label for="inputText">输入文本</label>
+      <textarea id="inputText" placeholder="请在这里粘贴需要转换的长文本……"></textarea>
+
+      <div class="actions">
+        <button class="primary" id="convertBtn" type="button">转换</button>
+        <button class="secondary" id="copyBtn" type="button">复制转换结果</button>
+        <button class="secondary" id="clearBtn" type="button">清空</button>
+        <span class="status" id="status" aria-live="polite"></span>
+      </div>
+
+      <label for="outputText">转换结果</label>
+      <textarea id="outputText" placeholder="转换后的文本会显示在这里……"></textarea>
+      <p class="small">转换规则：中文双引号 “ ”、「 」、『 』 转为英文双引号 "；中文单引号 ‘ ’ 转为英文单引号 '。</p>
+    </section>
+  </main>
+
+  <script>
+    const inputText = document.getElementById('inputText');
+    const outputText = document.getElementById('outputText');
+    const convertBtn = document.getElementById('convertBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const status = document.getElementById('status');
+
+    function convertChineseQuotes(text) {
+      return text
+        .replace(/[“”「」『』]/g, '"')
+        .replace(/[‘’]/g, "'");
+    }
+
+    function showStatus(message, isError = false) {
+      status.textContent = message;
+      status.style.color = isError ? '#dc2626' : '#16a34a';
+      window.clearTimeout(showStatus.timer);
+      showStatus.timer = window.setTimeout(() => {
+        status.textContent = '';
+      }, 2200);
+    }
+
+    function convert() {
+      outputText.value = convertChineseQuotes(inputText.value);
+      showStatus('已转换');
+      outputText.focus();
+    }
+
+    async function copyResult() {
+      const text = outputText.value || convertChineseQuotes(inputText.value);
+      outputText.value = text;
+
+      if (!text) {
+        showStatus('没有可复制的内容', true);
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showStatus('已复制到剪贴板');
+      } catch (error) {
+        outputText.focus();
+        outputText.select();
+        const copied = document.execCommand('copy');
+        showStatus(copied ? '已复制到剪贴板' : '复制失败，请手动复制', !copied);
+      }
+    }
+
+    convertBtn.addEventListener('click', convert);
+    copyBtn.addEventListener('click', copyResult);
+    clearBtn.addEventListener('click', () => {
+      inputText.value = '';
+      outputText.value = '';
+      inputText.focus();
+      showStatus('已清空');
+    });
+
+    inputText.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        convert();
+      }
+    });
+  </script>
+</body>
+</html>
